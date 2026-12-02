@@ -1,3 +1,3 @@
 # Portfolio
 
-Personal portfolio and practice projects by Ara835.
+Personal portfolio and practice projects by Aravindh.
