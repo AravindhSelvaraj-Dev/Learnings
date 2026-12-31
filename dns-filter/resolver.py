@@ -6,6 +6,16 @@ PORT = 5300
 UPSTREAM = ("1.1.1.1", 53)
 
 
+def load_blocklist(path):
+    domains = set()
+    with open(path) as file:
+        for line in file:
+            line = line.strip().lower()
+            if line and not line.startswith("#"):
+                domains.add(line)
+    return domains
+
+
 def forward(data):
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as upstream:
         upstream.settimeout(3)
@@ -15,6 +25,9 @@ def forward(data):
         print(f"[4] Got {len(reply)} bytes back from {UPSTREAM[0]}")
         return reply
 
+
+blocklist = load_blocklist("blocklist.txt")
+print(f"Loaded {len(blocklist)} blocked domains")
 
 server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 server.bind((HOST, PORT))
@@ -29,6 +42,14 @@ while True:
     name = query.q.qname
     record_type = QTYPE[query.q.qtype]
     print(f"[2] Query id={query.header.id} name={name} type={record_type}")
+
+    domain = str(name).rstrip(".").lower()
+    if domain in blocklist:
+        print(f"[!] BLOCKED {domain}")
+        blocked = query.reply()
+        blocked.header.rcode = RCODE.NXDOMAIN
+        server.sendto(blocked.pack(), client)
+        continue
 
     try:
         reply = forward(data)
