@@ -1,2 +1,9 @@
 .venv/
 __pycache__/
+node_modules/
+dist/
+target/
+feed.txt
+queries.csv
+training_data.csv
+.env

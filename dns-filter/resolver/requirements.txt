@@ -1,0 +1,5 @@
+dnslib==0.9.26
+joblib==1.6.0
+psycopg[binary]==3.3.11
+scikit-learn==1.10.0
+tldextract==5.4.0

@@ -1,3 +1,0 @@
-# test domains
-bad-site.test
-example.net
